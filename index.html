@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#242a2d">
+  <meta name="description" content="A simple, personal anywhere workout log.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Anywhere Workout</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">A</div>
+      <div><p class="eyebrow">PERSONAL TRAINING LOG</p><h1>Anywhere Workout</h1></div>
+      <button id="install-button" class="icon-button install-button" type="button" aria-label="Install app" title="Install app" hidden>↓</button>
+    </header>
+
+    <nav class="tabs" aria-label="Main navigation">
+      <button class="tab active" data-view="today" type="button">Today</button>
+      <button class="tab" data-view="trends" type="button">Trends</button>
+      <button class="tab" data-view="data" type="button">Data</button>
+    </nav>
+
+    <main>
+      <section id="today-view" class="view">
+        <div class="date-row"><div><p class="eyebrow">YOUR LOG</p><h2 id="day-heading">Today</h2></div><input id="log-date" aria-label="Workout date" type="date"></div>
+        <section class="score-card" aria-label="Daily score">
+          <div class="score-main"><span class="eyebrow">DAILY SCORE</span><strong id="score-total">0</strong><span class="score-caption">reps + hold seconds</span></div>
+          <div class="score-split"><div><strong id="rep-total">0</strong><span>reps</span></div><div><strong id="second-total">0</strong><span>seconds</span></div></div>
+        </section>
+        <div class="section-heading"><div><p class="eyebrow">THE BASICS</p><h2>Exercises</h2></div><button class="text-button" id="add-exercise" type="button">＋ Add</button></div>
+        <div id="exercise-list" class="exercise-list"></div>
+        <p class="footnote">Sets are saved as you log them. Your data stays in this browser on this device.</p>
+      </section>
+
+      <section id="trends-view" class="view" hidden>
+        <div class="page-intro"><p class="eyebrow">THE LONG GAME</p><h2>Your trends</h2><p>Small sets, added up over time.</p></div>
+        <article class="panel chart-panel"><div class="panel-heading"><div><p class="eyebrow">DAILY SCORE</p><h3>Last 14 days</h3></div><span class="chart-key"><i></i> Score</span></div><div id="daily-chart" class="chart" role="img" aria-label="Daily score for the last 14 days"></div><div class="chart-foot"><span id="trend-total">0 total points</span><span id="active-days">0 active days</span></div></article>
+        <article class="panel chart-panel"><div class="panel-heading"><div><p class="eyebrow">ONE MOVEMENT</p><h3>Exercise history</h3></div></div><label class="sr-only" for="exercise-select">Choose an exercise</label><select id="exercise-select" class="select-control"></select><div id="exercise-chart" class="chart" role="img" aria-label="Selected exercise volume for the last 14 days"></div><div class="chart-foot"><span id="exercise-total">0 total</span><span id="exercise-best">Best day: —</span></div></article>
+      </section>
+
+      <section id="data-view" class="view" hidden>
+        <div class="page-intro"><p class="eyebrow">YOUR RECORDS</p><h2>Data & backup</h2><p>Your workout history is stored on this device.</p></div>
+        <article class="panel data-panel"><div class="data-icon">↗</div><div><h3>Export a backup</h3><p>Save a JSON copy you can restore later or move to another device.</p><button id="backup-button" class="primary-button" type="button">Download backup</button></div></article>
+        <article class="panel data-panel"><div class="data-icon">⇧</div><div><h3>Restore a backup</h3><p>Load a previously downloaded backup. This replaces the current exercise list and history.</p><button id="restore-button" class="secondary-button" type="button">Choose backup file</button><input id="restore-input" type="file" accept="application/json,.json" hidden></div></article>
+        <article class="panel data-panel"><div class="data-icon">▤</div><div><h3>Spreadsheet export</h3><p>Download your logged sets as a CSV file.</p><button id="csv-button" class="secondary-button" type="button">Download CSV</button></div></article>
+        <p class="footnote">If you clear this browser’s site data, your log may be erased. Keep a backup if you want to protect your history.</p>
+      </section>
+    </main>
+    <footer><span class="status-dot"></span><span id="save-status">Ready when you are</span><span class="footer-spacer"></span><span>V1</span></footer>
+  </div>
+
+  <dialog id="exercise-dialog">
+    <form id="exercise-form" method="dialog">
+      <div class="dialog-top"><div><p class="eyebrow">MAKE IT YOURS</p><h2>Add an exercise</h2></div><button class="icon-button" value="cancel" aria-label="Close">×</button></div>
+      <label class="field-label" for="new-name">Exercise name</label><input id="new-name" class="text-input" maxlength="40" placeholder="e.g. Calf raises" required>
+      <label class="field-label" for="new-unit">What do you count?</label><select id="new-unit" class="select-control"><option value="reps">Reps</option><option value="seconds">Seconds held</option></select>
+      <button class="primary-button full-button" type="submit">Add to my list</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
