@@ -1,6 +1,6 @@
-const CACHE='anywhere-workout-v2.1';
+const CACHE='anywhere-workout-v2.2';
 const BASE=new URL('./',self.registration.scope);
-const FILES=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon.svg']
+const FILES=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon.svg','./ding.wav']
   .map(path=>new URL(path,BASE).href);
 
 self.addEventListener('install',event=>event.waitUntil((async()=>{

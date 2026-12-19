@@ -236,6 +236,7 @@
       $(`#${category}-status`).textContent=info.summary;
       const status=$(`#${category}-phase`);
       if(!status)continue;
+      status.dataset.phase=cycle.phase;
       status.innerHTML=`<strong>${info.title}</strong>
         <div class="time-row"><span>${info.detail}</span>${info.time?`<b>${info.time}</b>`:''}</div>
         ${info.time?`<progress max="1" value="${info.ratio}" aria-label="${category} ${info.title}" aria-valuetext="${info.time}"></progress>`:''}`;
@@ -314,8 +315,15 @@
   // on the audio clock so the spacing doesn't depend on UI refreshes.
   let audioContext;
   const timerVoices=new Set();
-  const ding=[[1318.51,.17,1.05],[2639,.077,.70],[3978,.037,.35],[5520,.018,.16]];
+  const fallbackDing=[[1318.51,.17,1.05],[2639,.077,.70],[3978,.037,.35],[5520,.018,.16]];
   const boop=[[440,.12,.18],[880,.016,.10]];
+  let cueGeneration=0;
+  // Decode once in advance, including when the file comes from the offline cache.
+  const dingSample=fetch('./ding.wav').then(async response=>{
+    if(!response.ok)throw new Error('Sound unavailable');
+    const decoder=new OfflineAudioContext(2,1,44100);
+    return decoder.decodeAudioData(await response.arrayBuffer());
+  }).catch(()=>null);
   function audioClock(){
     if(!state.settings.sound)return;
     try{
@@ -331,7 +339,7 @@
     for(const [hz,volume,decay] of partials){
       const voice=ctx.createOscillator(),gain=ctx.createGain();
       voice.frequency.value=hz;
-      const attack=partials===ding ? .003 : .014;
+      const attack=partials===fallbackDing ? .003 : .014;
       gain.gain.setValueAtTime(0,at);
       gain.gain.linearRampToValueAtTime(volume,at+attack);
       gain.gain.exponentialRampToValueAtTime(.0001,at+decay);
@@ -342,11 +350,31 @@
       voice.stop(at+decay+.01);
     }
   }
+  async function playDing(ctx,at,timed=false){
+    const generation=cueGeneration;
+    const sample=await dingSample;
+    if(!state.settings.sound||(timed&&generation!==cueGeneration))return;
+    if(timed&&at<ctx.currentTime-.09)return;
+    const start=Math.max(at,ctx.currentTime);
+    if(!sample){
+      playTone(ctx,fallbackDing,start,timed);
+      return;
+    }
+    const voice=ctx.createBufferSource(),gain=ctx.createGain();
+    voice.buffer=sample;
+    // Leave room for the three overlapping bell tails at each timer boundary.
+    gain.gain.value=timed ? .48 : .78;
+    voice.connect(gain).connect(ctx.destination);
+    if(timed)timerVoices.add(voice);
+    voice.onended=()=>{timerVoices.delete(voice);voice.disconnect();gain.disconnect();};
+    voice.start(start);
+  }
   function sound(){
     const ctx=audioClock();
-    if(ctx)playTone(ctx,ding,ctx.currentTime);
+    if(ctx)playDing(ctx,ctx.currentTime);
   }
   function clearCues(){
+    cueGeneration++;
     for(const voice of timerVoices)voice.stop();
     timerVoices.clear();
   }
@@ -359,7 +387,10 @@
     for(const boundary of [timerDeadline-300000,timerDeadline]){
       for(const offset of [-3000,-2000,-1000,0,165,330]){
         const delay=boundary+offset-now;
-        if(delay>=-90)playTone(ctx,offset<0?boop:ding,base+Math.max(0,delay)/1000,true);
+        if(delay < -90)continue;
+        const at=base+Math.max(0,delay)/1000;
+        if(offset<0)playTone(ctx,boop,at,true);
+        else playDing(ctx,at,true);
       }
     }
   }
