@@ -18,6 +18,27 @@
       <button id="install-button" class="icon-button install-button" type="button" aria-label="Install app" title="Install app" hidden>↓</button>
     </header>
 
+    <section class="daily-summary" aria-label="Today's summary">
+      <div class="summary-stats">
+        <div>
+          <h2 class="eyebrow">TODAY’S SCORE</h2>
+          <strong id="score-total">0</strong>
+          <div class="summary-detail"><span id="rep-total">0</span> reps &middot; <span id="second-total">0</span> sec</div>
+        </div>
+        <div aria-label="Anywhere Workout streak">
+          <h2 class="eyebrow">DAILY STREAK</h2>
+          <strong><span id="current-streak">0</span> <small id="streak-unit">days</small></strong>
+          <div class="summary-detail" id="streak-caption"></div>
+        </div>
+      </div>
+      <button type="button" class="quick-status strength" data-cycle="strength">
+        <b>Strength</b><span id="strength-status"></span><i aria-hidden="true">›</i>
+      </button>
+      <button type="button" class="quick-status cardio" data-cycle="cardio">
+        <b>Cardio</b><span id="cardio-status"></span><i aria-hidden="true">›</i>
+      </button>
+    </section>
+
     <nav class="tabs" aria-label="Main navigation">
       <button class="tab active" data-view="today" type="button">Today</button>
       <button class="tab" data-view="workouts" type="button">Workouts</button>
@@ -28,14 +49,7 @@
     <main>
       <section id="today-view" class="view">
         <div class="date-row"><div><p class="eyebrow">YOUR LOG</p><h2 id="day-heading">Today</h2></div><input id="log-date" aria-label="Workout date" type="date"></div>
-        <section class="score-card" aria-label="Daily score">
-          <div class="score-main"><span class="eyebrow">DAILY SCORE</span><strong id="score-total">0</strong><span class="score-caption">reps + hold seconds</span></div>
-          <div class="score-split"><div><strong id="rep-total">0</strong><span>reps</span></div><div><strong id="second-total">0</strong><span>seconds</span></div></div>
-        </section>
-        <section class="streak-card" aria-label="Daily Anywhere Workout streak">
-          <div class="streak-flame" aria-hidden="true">✦</div>
-          <div class="streak-copy"><span class="eyebrow">ANYWHERE WORKOUT STREAK</span><strong><span id="current-streak">0</span> <small>days</small></strong><span id="streak-caption" class="streak-caption">Log any baseline activity to begin.</span></div>
-        </section>
+        <p class="past-score" id="past-score" hidden></p>
         <section class="warmup-timer panel">
           <div><p class="eyebrow">READY YOUR BODY</p><h3>5-minute warm-up</h3><p id="timer-caption" class="timer-caption">A little movement to get started.</p></div>
           <div class="timer-controls"><strong id="timer-display">5:00</strong><button id="timer-button" class="primary-button" type="button">Start timer</button></div>
@@ -55,8 +69,27 @@
       <section id="trends-view" class="view" hidden>
         <div class="page-intro"><p class="eyebrow">THE LONG GAME</p><h2>Your trends</h2><p>Small sets, added up over time.</p></div>
         <article class="panel streak-best-panel"><div><p class="eyebrow">DAILY ANYWHERE WORKOUT</p><h3>Longest streak</h3></div><strong><span id="best-streak">0</span><small> days</small></strong></article>
-        <article class="panel chart-panel"><div class="panel-heading"><div><p class="eyebrow">DAILY SCORE</p><h3>Last 14 days</h3></div><span class="chart-key"><i></i> Score</span></div><div id="daily-chart" class="chart" role="img" aria-label="Daily score for the last 14 days"></div><div class="chart-foot"><span id="trend-total">0 total points</span><span id="active-days">0 active days</span></div></article>
-        <article class="panel chart-panel"><div class="panel-heading"><div><p class="eyebrow">ONE MOVEMENT</p><h3>Exercise history</h3></div></div><label class="sr-only" for="exercise-select">Choose an exercise</label><select id="exercise-select" class="select-control"></select><div id="exercise-chart" class="chart" role="img" aria-label="Selected exercise volume for the last 14 days"></div><div class="chart-foot"><span id="exercise-total">0 total</span><span id="exercise-best">Best day: -</span></div></article>
+        <div class="ranges" role="group" aria-label="Chart time range">
+          <button type="button" data-range="10" aria-label="Last 10 days">10D</button>
+          <button type="button" data-range="30" aria-label="Last 30 days" aria-pressed="true">30D</button>
+          <button type="button" data-range="90" aria-label="Last 90 days">90D</button>
+          <button type="button" data-range="6m" aria-label="Last 6 months">6M</button>
+          <button type="button" data-range="12m" aria-label="Last 12 months">12M</button>
+          <button type="button" data-range="all" aria-label="All time">All</button>
+        </div>
+        <article class="panel chart-panel">
+          <div class="panel-heading"><div><p class="eyebrow">DAILY SCORE</p><h3 id="range-title"></h3></div><span class="average" id="daily-average"></span></div>
+          <div id="daily-chart" class="chart" role="img"></div>
+          <div class="chart-foot"><span id="trend-total"></span><span id="active-days"></span></div>
+        </article>
+        <article class="panel chart-panel">
+          <div class="panel-heading"><div><p class="eyebrow">ONE MOVEMENT</p><h3>Exercise history</h3></div><span class="average" id="exercise-average"></span></div>
+          <label class="sr-only" for="exercise-select">Choose an exercise</label>
+          <select id="exercise-select" class="select-control"></select>
+          <div id="exercise-chart" class="chart" role="img"></div>
+          <div class="chart-foot"><span id="exercise-total"></span><span id="exercise-best"></span></div>
+        </article>
+        <p class="footnote">Dashed lines show the daily average over the last 30 days, including today. Days without entries count as zero.</p>
         <article class="panel session-history-panel"><div class="panel-heading"><div><p class="eyebrow">DEDICATED SESSIONS</p><h3>Recent workouts</h3></div></div><div id="session-history"></div></article>
       </section>
 
@@ -69,7 +102,7 @@
         <p class="footnote">If you clear this browser's site data, your log may be erased. Keep a backup if you want to protect your history.</p>
       </section>
     </main>
-    <footer><span class="status-dot"></span><span id="save-status">Ready when you are</span><span class="footer-spacer"></span><span>V2</span></footer>
+    <footer><span class="status-dot"></span><span id="save-status">Ready when you are</span><span class="footer-spacer"></span><span>V2.1</span></footer>
   </div>
 
   <dialog id="exercise-dialog">

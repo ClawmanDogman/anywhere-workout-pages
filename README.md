@@ -5,12 +5,15 @@ A lightweight, installable workout log for short bodyweight sets throughout the 
 ## Features
 
 - Daily score with reps and hold seconds shown separately
-- Daily and per-exercise charts
+- Summary above all tabs with today’s score, daily streak and links to the current workout windows
+- Score and exercise charts for 10, 30 or 90 days, 6 or 12 months, or all time
+- Dashed averages always cover the last 30 calendar days including today, with missed days counted as zero
 - Custom exercises, warm-up checkoff, and date picker
 - Daily Anywhere Workout streak, with best streak shown in Trends
-- Five-minute warm-up timer with a five-second countdown and generated bell tones
+- Five-minute warm-up timer with three countdown boops and three quick dings at both ends
 - Independent Strength and Cardio session cycles, notes, recovery windows, three-day workout windows, and four-level progression
-- Sound and haptic preferences
+- Quarter rings for levels and countdown bars for recovery and workout windows, using local calendar days
+- Bright set confirmation ding and optional haptic feedback
 - JSON backup/restore and CSV export for daily logs and dedicated sessions
 - Offline support after the first visit
 
